@@ -2,7 +2,7 @@ pub mod network;
 pub mod ui;
 
 use crate::network::event::NetworkEvent;
-use crate::network::{Network, Transport};
+use crate::network::{AuthMode, Network, Transport};
 use crate::ui::capture::Capture;
 use bedrock::network::tokio::Connection;
 use bedrock::protocol::V2225;
@@ -38,6 +38,7 @@ async fn main() -> Result<()> {
 pub struct GatewayApp {
     pub state: AppState,
     pub capture: Capture,
+    pub auth: AuthMode,
 }
 
 pub enum AppState {
@@ -53,6 +54,7 @@ pub enum AppState {
     },
 }
 
+const AUTH_KEY: &str = "auth_mode";
 const TRANSPORT_KEY: &str = "transport";
 const PROXY_ADDR_KEY: &str = "proxy_addr";
 const SERVER_ADDR_KEY: &str = "server_addr";
@@ -80,6 +82,7 @@ impl GatewayApp {
                 server_addr_valid: true,
             },
             capture,
+            auth: storage.and_then(|s| get_value(s, AUTH_KEY)).unwrap_or_default(),
         }
     }
 }
@@ -93,6 +96,7 @@ impl App for GatewayApp {
             AppState::Running { network } => (network.transport, network.rx_addr.to_string(), network.tx_addr.to_string()),
         };
         set_value(storage, TRANSPORT_KEY, &transport);
+        set_value(storage, AUTH_KEY, &self.auth);
         set_value(storage, PROXY_ADDR_KEY, &proxy_addr);
         set_value(storage, SERVER_ADDR_KEY, &server_addr);
         set_value(storage, FILTER_KEY, &self.capture.filter);
@@ -108,6 +112,14 @@ impl App for GatewayApp {
                         self.capture.push(decoded, frame, source, addr, at);
                     }
                     NetworkEvent::Pong(msg) => self.capture.set_motd(&msg),
+                    NetworkEvent::SignIn { url, code } => {
+                        self.capture.log(format!("Microsoft sign-in required: open {url} and enter code {code}"));
+                        self.capture.sign_in = Some((url, code));
+                    }
+                    NetworkEvent::SignedIn => {
+                        self.capture.log("Signed in to Microsoft".into());
+                        self.capture.sign_in = None;
+                    }
                     NetworkEvent::Connected(addr) => self.capture.log(format!("{addr} connected")),
                     NetworkEvent::Disconnected(addr, reason) => self.capture.log_error(format!("{addr} CONNECTION CLOSED: {reason}")),
                     NetworkEvent::Error(err) => self.capture.log_error(err),

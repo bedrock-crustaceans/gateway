@@ -60,6 +60,7 @@ pub struct Capture {
     pub motd: String,
     pub events: Vec<LogEntry>,
     pub issues: usize,
+    pub sign_in: Option<(String, String)>,
     pub inspection: Option<Inspection>,
     pub view: View,
     pub inspector_tab: InspectorTab,
@@ -75,6 +76,7 @@ impl Default for Capture {
             motd: String::new(),
             events: Vec::new(),
             issues: 0,
+            sign_in: None,
             inspection: None,
             view: View::Packets,
             inspector_tab: InspectorTab::default(),
@@ -178,6 +180,19 @@ pub fn main_view(ui: &mut Ui, capture: &mut Capture) {
         format!("Packets  {} / {}", visible.len(), capture.entries.len())
     };
     let tabs = [(View::Packets, packets_label), (View::Log, format!("Log  {}", capture.events.len()))];
+    if let Some((url, code)) = &capture.sign_in {
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(format!("Microsoft sign-in: open {url} and enter code")).strong().color(theme::DANGER));
+            ui.label(RichText::new(code).monospace().heading().strong());
+            if ui.small_button("Copy code").clicked() {
+                ui.ctx().copy_text(code.clone());
+            }
+            if ui.small_button("Open page").clicked() {
+                ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+            }
+        });
+        ui.add_space(6.);
+    }
     theme::tabs(ui, &mut capture.view, &tabs);
     ui.add_space(6.);
 

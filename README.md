@@ -23,9 +23,18 @@ A MITM Proxy tool for Minecraft: Bedrock written in rust
 <!-- BADGES -->
 ## Usage
 
-1. Run the target server with `online-mode=false` (Gateway re-signs the login with its own key, like ProxyPass).
+1. Pick a login mode in the toolbar.
+   - **Offline login**: run the target with authentication off (Chorus: `authentication = false` under `[server]` in `chorus.toml`, vanilla: `online-mode=false`). Gateway re-signs the client login with its own key.
+   - **Xbox Live login**: works against servers that require authentication. Gateway signs in to Microsoft with the device code flow (a code and link are shown above the packet table and printed to the console), then logs in upstream as that account. The refresh token is cached in `%APPDATA%\gateway\microsoft.json` (`$XDG_CONFIG_HOME/gateway` or `~/.config/gateway` elsewhere), so later runs do not prompt. Delete that file to sign out. The client's own account is not used upstream.
 2. `cargo run`, set the proxy bind address and the target server address, then press play.
 3. Connect your client to the proxy address. Packets show up in both directions; click one to inspect it.
+
+### Decode failures and disconnects
+
+- A packet that fails to decode is still listed in red as `DECODE FAILED: <name> (<id>)`, with its raw bytes in the Hex view and the error in the inspector and the Log tab.
+- A packet that decodes but leaves unread bytes is flagged `(+N unread)`.
+- Disconnect packets show as `DISCONNECT` with their reason and message, and transport-level closes are logged in red as `CONNECTION CLOSED` with the reason.
+- The export button (toolbar) writes `captures/gateway-<timestamp>.json` with, per packet, time, offset, direction, client, id, name, size, decode issue, decoded debug text and full hex, plus the event log.
 
 ### Filtering
 

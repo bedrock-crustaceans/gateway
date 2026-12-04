@@ -19,5 +19,10 @@ pub enum NetworkEvent {
         at: DateTime<Local>,
     },
     Pong(Box<[u8]>),
+    SignIn {
+        url: String,
+        code: String,
+    },
+    SignedIn,
     Error(String),
 }

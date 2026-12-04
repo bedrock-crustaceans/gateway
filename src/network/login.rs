@@ -1,3 +1,5 @@
+use bedrock::auth::auth_data::{AuthData, AuthPayload, AuthType};
+use bedrock::auth::chain::encode_public_key;
 use bedrock::auth::connection_request::ConnectionRequest;
 use bedrock::network::encryption::Encryption;
 use bedrock::network::login::handshake::client_finish_encryption;
@@ -17,6 +19,19 @@ impl ProxyKeys {
 
     pub fn forge_login(&self, request: &[u8]) -> Option<Vec<u8>> {
         ConnectionRequest::parse(request).ok()?.resigned(&self.secret).ok()?.to_bytes().ok()
+    }
+
+    pub fn public_key_base64(&self) -> Option<String> {
+        encode_public_key(&self.secret.public_key()).ok()
+    }
+
+    pub fn forge_online_login(&self, request: &[u8], multiplayer_token: String) -> Option<Vec<u8>> {
+        let mut forged = ConnectionRequest::parse(request).ok()?.resigned(&self.secret).ok()?;
+        forged.auth = AuthData {
+            auth_type: AuthType::Online,
+            auth_payload: AuthPayload::Token(multiplayer_token),
+        };
+        forged.to_bytes().ok()
     }
 
     pub fn server_encryption(&self, handshake_jwt: &str) -> Option<Encryption> {
@@ -46,6 +61,30 @@ mod tests {
 
         assert_eq!(login.authentication.identity().display_name, "Steve");
         assert_eq!(login.authentication.identity().public_key().unwrap(), proxy.secret.public_key());
+    }
+
+    #[test]
+    fn online_login_carries_the_token_and_a_client_data_signed_by_the_proxy_key() {
+        let proxy = ProxyKeys::generate();
+        let claims = serde_json::json!({
+            "mid": "playfab", "xid": "2535400000000001", "xname": "Alex", "cpk": proxy.public_key_base64().unwrap(),
+            "exp": 4_000_000_000u64, "nbf": 0,
+        });
+        let header = bedrock::auth::Header {
+            alg: "ES384".into(),
+            kid: None,
+            x5u: None,
+        };
+        let token = bedrock::auth::encode_es384(&header, &claims, &proxy.secret).unwrap();
+
+        let forged = ConnectionRequest::parse(&proxy.forge_online_login(&client_login(), token.clone()).unwrap()).unwrap();
+
+        assert_eq!(forged.auth.auth_type, AuthType::Online);
+        assert_eq!(forged.auth.auth_payload, AuthPayload::Token(token));
+        let identity = forged.auth.unverified_identity().unwrap();
+        assert_eq!(identity.xuid, "2535400000000001");
+        assert_eq!(identity.public_key().unwrap(), proxy.secret.public_key());
+        assert!(identity.verify_client_data::<serde_json::Value>(&forged.client_data).is_ok());
     }
 
     #[test]

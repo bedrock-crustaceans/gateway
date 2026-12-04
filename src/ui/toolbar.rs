@@ -1,4 +1,4 @@
-use crate::network::{Network, Transport};
+use crate::network::{AuthMode, Network, Transport};
 use crate::ui::filter;
 use crate::ui::theme;
 use crate::{AppState, GatewayApp};
@@ -46,6 +46,11 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
                             ui.selectable_value(transport, option, option.label());
                         }
                     });
+                    egui::ComboBox::from_id_salt("auth").selected_text(app.auth.label()).show_ui(ui, |ui| {
+                        for option in AuthMode::ALL {
+                            ui.selectable_value(&mut app.auth, option, option.label());
+                        }
+                    });
                     addr_field(ui, "Proxy", proxy_addr, *proxy_addr_valid, true);
                     addr_field(ui, "Target", server_addr, *server_addr_valid, true);
 
@@ -55,7 +60,7 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
                                 app.capture.clear();
                                 app.capture.motd.clear();
                                 app.state = AppState::Running {
-                                    network: Network::new(*transport, proxy, server),
+                                    network: Network::new(*transport, app.auth, proxy, server),
                                 };
                                 return;
                             }
@@ -68,7 +73,7 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
                 }
 
                 AppState::Running { network } => {
-                    ui.label(RichText::new(network.transport.label()).small().color(theme::TEXT_DIM));
+                    ui.label(RichText::new(format!("{}  ·  {}", network.transport.label(), network.auth.label())).small().color(theme::TEXT_DIM));
                     addr_field(ui, "Proxy", &mut network.rx_addr.to_string(), true, false);
                     addr_field(ui, "Target", &mut network.tx_addr.to_string(), true, false);
 

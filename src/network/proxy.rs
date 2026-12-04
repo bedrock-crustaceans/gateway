@@ -2,6 +2,7 @@ use crate::network::Transport;
 use crate::network::codec::{Frame, decode, encode, packet_id, read_frames, write_frames};
 use crate::network::event::{Captured, NetworkEvent};
 use crate::network::login::ProxyKeys;
+use crate::network::microsoft::Microsoft;
 use crate::network::source::Source;
 use crate::{BedrockConnection, BedrockProtocol};
 use bedrock::network::compression::Compression;
@@ -36,10 +37,11 @@ struct Proxy {
     client: BedrockConnection,
     server: BedrockConnection,
     keys: ProxyKeys,
+    online: Option<Microsoft>,
     capture: UnboundedSender<Captured>,
 }
 
-pub async fn run(transport: Transport, client: BedrockConnection, target: SocketAddr, capture: UnboundedSender<Captured>) {
+pub async fn run(transport: Transport, client: BedrockConnection, target: SocketAddr, online: Option<Microsoft>, capture: UnboundedSender<Captured>) {
     let addr = client.get_socket_addr();
     _ = capture.send(Captured::Event(NetworkEvent::Connected(addr)));
 
@@ -71,6 +73,7 @@ pub async fn run(transport: Transport, client: BedrockConnection, target: Socket
                 client,
                 server: Connection::from_transport_conn(upstream),
                 keys: ProxyKeys::generate(),
+                online,
                 capture: capture.clone(),
             };
             let reason = proxy.relay().await;
@@ -127,7 +130,15 @@ impl Proxy {
 
             match intercept(&frame) {
                 Some(BedrockProtocol::LoginPacket(mut login)) => {
-                    login.connection_request = self.keys.forge_login(&login.connection_request).ok_or("Failed to rewrite login request")?;
+                    login.connection_request = match &self.online {
+                        Some(microsoft) => {
+                            let public_key = self.keys.public_key_base64().ok_or("Failed to encode the proxy public key")?;
+                            let token = microsoft.multiplayer_token(&public_key).await?;
+                            self.keys.forge_online_login(&login.connection_request, token)
+                        }
+                        None => self.keys.forge_login(&login.connection_request),
+                    }
+                    .ok_or("Failed to rewrite login request")?;
                     out.push(encode(&BedrockProtocol::LoginPacket(login)));
                 }
                 Some(BedrockProtocol::ClientToServerHandshakePacket(_)) => {}
