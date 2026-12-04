@@ -34,7 +34,13 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
             ui.add_space(8.);
 
             match &mut app.state {
-                AppState::Setup { transport, proxy_addr, proxy_addr_valid, server_addr, server_addr_valid } => {
+                AppState::Setup {
+                    transport,
+                    proxy_addr,
+                    proxy_addr_valid,
+                    server_addr,
+                    server_addr_valid,
+                } => {
                     egui::ComboBox::from_id_salt("transport").selected_text(transport.label()).show_ui(ui, |ui| {
                         for option in Transport::ALL {
                             ui.selectable_value(transport, option, option.label());
@@ -48,7 +54,9 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
                             (Ok(proxy), Ok(server)) => {
                                 app.capture.clear();
                                 app.capture.motd.clear();
-                                app.state = AppState::Running { network: Network::new(*transport, proxy, server) };
+                                app.state = AppState::Running {
+                                    network: Network::new(*transport, proxy, server),
+                                };
                                 return;
                             }
                             (proxy, server) => {
@@ -80,10 +88,20 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
 
             let capture = &mut app.capture;
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if icon_button(ui, regular::EXPORT, "Export capture to captures/*.json", false).clicked() {
+                    match crate::ui::export::save(capture) {
+                        Ok(path) => capture.log(format!("Exported capture to {}", path.display())),
+                        Err(err) => capture.log_error(err),
+                    }
+                }
                 if icon_button(ui, regular::TRASH, "Clear capture", false).clicked() {
                     capture.clear();
                 }
-                let (icon, hint) = if capture.paused { (fill::PLAY_CIRCLE, "Resume capture") } else { (fill::PAUSE_CIRCLE, "Pause capture") };
+                let (icon, hint) = if capture.paused {
+                    (fill::PLAY_CIRCLE, "Resume capture")
+                } else {
+                    (fill::PAUSE_CIRCLE, "Pause capture")
+                };
                 if icon_button(ui, icon, hint, capture.paused).clicked() {
                     capture.paused = !capture.paused;
                 }
