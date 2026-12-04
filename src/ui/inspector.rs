@@ -2,8 +2,8 @@ use crate::network::codec::trace_fields;
 use crate::network::source::Source;
 use crate::ui::capture::{Capture, PacketEntry};
 use crate::ui::theme;
-use bedrock::protocol::trace::FieldSpan;
-use egui::{vec2, Align, Align2, Color32, FontId, Label, Layout, Panel, Pos2, Rect, RichText, ScrollArea, Sense, Stroke, StrokeKind, TextStyle, Ui, UiBuilder};
+use bedrock::protocol::codec::trace::FieldSpan;
+use egui::{Align, Align2, Color32, FontId, Label, Layout, Panel, Pos2, Rect, RichText, ScrollArea, Sense, Stroke, StrokeKind, TextStyle, Ui, UiBuilder, vec2};
 use egui_phosphor::regular;
 use std::collections::BTreeSet;
 use std::ops::Range;
@@ -41,6 +41,7 @@ pub struct Inspection {
     scroll_hex_to: Option<usize>,
     subtitle: String,
     source: Source,
+    notice: Option<String>,
 }
 
 #[derive(Copy, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
@@ -49,6 +50,22 @@ pub enum InspectorTab {
     Fields,
     Hex,
     Debug,
+}
+
+fn notice(entry: &PacketEntry) -> Option<String> {
+    let mut lines = Vec::new();
+    if let Some(issue) = &entry.issue {
+        lines.push(issue.describe());
+    }
+    if let Some(summary) = &entry.disconnect {
+        lines.push(format!("Disconnect: {summary}"));
+    }
+    (!lines.is_empty()).then(|| {
+        lines.join(
+            "
+",
+        )
+    })
 }
 
 impl Inspection {
@@ -88,6 +105,7 @@ impl Inspection {
                 entry.timestamp.format("%H:%M:%S%.3f"),
             ),
             source: entry.source,
+            notice: notice(entry),
         };
         inspection.refresh();
         inspection
@@ -191,77 +209,76 @@ fn row_offset(ui: &Ui, row: usize) -> f32 {
 }
 
 pub fn inspector(ui: &mut Ui, capture: &mut Capture) {
-    Panel::right("inspector")
-        .resizable(true)
-        .default_size(620.)
-        .frame(theme::panel_frame(theme::SURFACE))
-        .show(ui, |ui| {
-            let tab = &mut capture.inspector_tab;
-            let Some(inspection) = capture.inspection.as_mut() else {
-                ui.add_space(40.);
-                ui.vertical_centered(|ui| {
-                    ui.label(RichText::new("Select a packet to inspect it").color(theme::TEXT_DIM));
-                });
-                return;
-            };
+    Panel::right("inspector").resizable(true).default_size(620.).frame(theme::panel_frame(theme::SURFACE)).show(ui, |ui| {
+        let tab = &mut capture.inspector_tab;
+        let Some(inspection) = capture.inspection.as_mut() else {
+            ui.add_space(40.);
+            ui.vertical_centered(|ui| {
+                ui.label(RichText::new("Select a packet to inspect it").color(theme::TEXT_DIM));
+            });
+            return;
+        };
 
-            ui.horizontal(|ui| {
-                let (dir, color) = theme::direction(inspection.source);
-                theme::badge(ui, &dir, color);
-                ui.label(RichText::new(inspection.name).heading().strong());
+        ui.horizontal(|ui| {
+            let (dir, color) = theme::direction(inspection.source);
+            theme::badge(ui, &dir, color);
+            ui.label(RichText::new(inspection.name).heading().strong());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.small_button(regular::COPY).on_hover_text("Copy debug output").clicked() {
+                    ui.ctx().copy_text(inspection.debug.clone());
+                }
+            });
+        });
+        ui.label(RichText::new(&inspection.subtitle).small().color(theme::TEXT_DIM));
+        if let Some(notice) = &inspection.notice {
+            ui.label(RichText::new(notice).color(theme::DANGER).strong());
+        }
+        ui.add_space(6.);
+
+        let tabs = [
+            (InspectorTab::Fields, "Fields".to_string()),
+            (InspectorTab::Hex, "Hex".to_string()),
+            (InspectorTab::Debug, "Debug".to_string()),
+        ];
+        ui.horizontal(|ui| {
+            theme::tabs(ui, tab, &tabs);
+            if *tab != InspectorTab::Debug && inspection.has_children.contains(&true) {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.small_button(regular::COPY).on_hover_text("Copy debug output").clicked() {
-                        ui.ctx().copy_text(inspection.debug.clone());
+                    if ui.small_button(regular::ARROWS_IN_SIMPLE).on_hover_text("Collapse all fields").clicked() {
+                        inspection.collapse_all();
+                    }
+                    if ui.small_button(regular::ARROWS_OUT_SIMPLE).on_hover_text("Expand all fields").clicked() {
+                        inspection.expand_all();
                     }
                 });
-            });
-            ui.label(RichText::new(&inspection.subtitle).small().color(theme::TEXT_DIM));
-            ui.add_space(6.);
-
-            let tabs = [
-                (InspectorTab::Fields, "Fields".to_string()),
-                (InspectorTab::Hex, "Hex".to_string()),
-                (InspectorTab::Debug, "Debug".to_string()),
-            ];
-            ui.horizontal(|ui| {
-                theme::tabs(ui, tab, &tabs);
-                if *tab != InspectorTab::Debug && inspection.has_children.contains(&true) {
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.small_button(regular::ARROWS_IN_SIMPLE).on_hover_text("Collapse all fields").clicked() {
-                            inspection.collapse_all();
-                        }
-                        if ui.small_button(regular::ARROWS_OUT_SIMPLE).on_hover_text("Expand all fields").clicked() {
-                            inspection.expand_all();
-                        }
-                    });
-                }
-            });
-            ui.add_space(8.);
-
-            inspection.last_hovered = inspection.hovered.take();
-
-            match tab {
-                InspectorTab::Fields => {
-                    let half = ui.available_height() * 0.45;
-                    Panel::bottom("hex")
-                        .resizable(true)
-                        .default_size(half)
-                        .frame(egui::Frame::new().inner_margin(egui::Margin { top: 8, ..Default::default() }))
-                        .show(ui, |ui| hex_view(ui, inspection));
-                    field_list(ui, inspection);
-                }
-                InspectorTab::Hex => hex_view(ui, inspection),
-                InspectorTab::Debug => {
-                    ScrollArea::both().id_salt("debug").auto_shrink(false).show(ui, |ui| {
-                        ui.add(Label::new(RichText::new(&inspection.debug).monospace()).extend());
-                    });
-                }
-            }
-
-            if inspection.hovered != inspection.last_hovered {
-                ui.ctx().request_repaint();
             }
         });
+        ui.add_space(8.);
+
+        inspection.last_hovered = inspection.hovered.take();
+
+        match tab {
+            InspectorTab::Fields => {
+                let half = ui.available_height() * 0.45;
+                Panel::bottom("hex")
+                    .resizable(true)
+                    .default_size(half)
+                    .frame(egui::Frame::new().inner_margin(egui::Margin { top: 8, ..Default::default() }))
+                    .show(ui, |ui| hex_view(ui, inspection));
+                field_list(ui, inspection);
+            }
+            InspectorTab::Hex => hex_view(ui, inspection),
+            InspectorTab::Debug => {
+                ScrollArea::both().id_salt("debug").auto_shrink(false).show(ui, |ui| {
+                    ui.add(Label::new(RichText::new(&inspection.debug).monospace()).extend());
+                });
+            }
+        }
+
+        if inspection.hovered != inspection.last_hovered {
+            ui.ctx().request_repaint();
+        }
+    });
 }
 
 fn field_list(ui: &mut Ui, inspection: &mut Inspection) {
@@ -296,11 +313,7 @@ fn field_list(ui: &mut Ui, inspection: &mut Inspection) {
                     (true, false) => regular::CARET_RIGHT,
                     (true, true) => regular::CARET_DOWN,
                 };
-                let caret = ui.add(
-                    Label::new(RichText::new(caret).size(row_height * 0.9).color(theme::TEXT_DIM))
-                        .sense(Sense::click())
-                        .selectable(false),
-                );
+                let caret = ui.add(Label::new(RichText::new(caret).size(row_height * 0.9).color(theme::TEXT_DIM)).sense(Sense::click()).selectable(false));
                 ui.add_space(4.);
 
                 let text = format!(

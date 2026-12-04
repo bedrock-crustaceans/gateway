@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 raknet-tokio = { git = "https://github.com/bedrock-crustaceans/raknet" }
-bedrock = { git = "https://github.com/bedrock-crustaceans/bedrock-rs", features = ["full", "protocol-v2193", "protocol-packet-dyn", "protocol-packet-meta", "protocol-packet-trace"] }
+bedrock = { git = "https://github.com/bedrock-crustaceans/bedrock-rs", rev = "9e40dc6b02b7f87e57cea60ed09564725b692474", features = ["full", "protocol-v2225", "protocol-packet-dyn", "protocol-packet-meta", "protocol-packet-trace"] }
 egui = "0.36.2"
 egui-phosphor = { version = "0.14.0", features = ["fill"] }
 eframe = { version = "0.36.2", features = ["persistence"] }

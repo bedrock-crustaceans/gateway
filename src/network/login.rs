@@ -1,8 +1,8 @@
 use bedrock::auth::connection_request::ConnectionRequest;
 use bedrock::network::encryption::Encryption;
 use bedrock::network::login::handshake::client_finish_encryption;
-use p384::elliptic_curve::Generate;
 use p384::SecretKey;
+use p384::elliptic_curve::Generate;
 
 pub struct ProxyKeys {
     secret: SecretKey,
@@ -61,7 +61,7 @@ mod tests {
 
         let mut ours = proxy.server_encryption(&token).unwrap();
 
-        let encrypted = ours.encrypt(b"hello".to_vec()).unwrap();
+        let encrypted = ours.encrypt(b"hello").unwrap();
         assert_eq!(theirs.decrypt(encrypted).unwrap(), b"hello");
     }
 }

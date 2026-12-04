@@ -5,12 +5,12 @@ use crate::network::event::NetworkEvent;
 use crate::network::{Network, Transport};
 use crate::ui::capture::Capture;
 use bedrock::network::tokio::Connection;
-use bedrock::protocol::V2193;
-use eframe::{get_value, run_native, set_value, App, NativeOptions, Result, Storage};
+use bedrock::protocol::V2225;
+use eframe::{App, NativeOptions, Result, Storage, get_value, run_native, set_value};
 use egui::{CentralPanel, Ui};
 use std::time::Duration;
 
-pub type BedrockProtocol = V2193;
+pub type BedrockProtocol = V2225;
 pub type BedrockConnection = Connection<BedrockProtocol>;
 
 #[tokio::main]
@@ -87,7 +87,9 @@ impl GatewayApp {
 impl App for GatewayApp {
     fn save(&mut self, storage: &mut dyn Storage) {
         let (transport, proxy_addr, server_addr) = match &self.state {
-            AppState::Setup { transport, proxy_addr, server_addr, .. } => (*transport, proxy_addr.clone(), server_addr.clone()),
+            AppState::Setup {
+                transport, proxy_addr, server_addr, ..
+            } => (*transport, proxy_addr.clone(), server_addr.clone()),
             AppState::Running { network } => (network.transport, network.rx_addr.to_string(), network.tx_addr.to_string()),
         };
         set_value(storage, TRANSPORT_KEY, &transport);
@@ -102,15 +104,13 @@ impl App for GatewayApp {
         if let AppState::Running { network } = &mut self.state {
             while let Ok(ev) = network.ev_rx.try_recv() {
                 match ev {
-                    NetworkEvent::Packet { packet, frame, source, addr } => {
-                        self.capture.push(packet, frame, source, addr);
+                    NetworkEvent::Packet { decoded, frame, source, addr, at } => {
+                        self.capture.push(decoded, frame, source, addr, at);
                     }
                     NetworkEvent::Pong(msg) => self.capture.set_motd(&msg),
                     NetworkEvent::Connected(addr) => self.capture.log(format!("{addr} connected")),
-                    NetworkEvent::Disconnected(addr, reason) => {
-                        self.capture.log(format!("{addr} disconnected: {reason}"))
-                    }
-                    NetworkEvent::Error(err) => self.capture.log(err),
+                    NetworkEvent::Disconnected(addr, reason) => self.capture.log_error(format!("{addr} CONNECTION CLOSED: {reason}")),
+                    NetworkEvent::Error(err) => self.capture.log_error(err),
                 }
             }
 

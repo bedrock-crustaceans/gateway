@@ -346,14 +346,11 @@ pub fn direction_dropdown(ui: &mut Ui, filter: &mut Filter) {
     };
     let before = direction;
 
-    egui::ComboBox::from_id_salt("direction")
-        .selected_text(direction.label())
-        .width(130.)
-        .show_ui(ui, |ui| {
-            for option in [Direction::Both, Direction::Client, Direction::Server] {
-                ui.selectable_value(&mut direction, option, option.label());
-            }
-        });
+    egui::ComboBox::from_id_salt("direction").selected_text(direction.label()).width(130.).show_ui(ui, |ui| {
+        for option in [Direction::Both, Direction::Client, Direction::Server] {
+            ui.selectable_value(&mut direction, option, option.label());
+        }
+    });
 
     if direction != before || !(filter.show_client || filter.show_server) {
         (filter.show_client, filter.show_server) = match direction {
@@ -437,7 +434,11 @@ pub fn popover(button: &Response, filter: &mut Filter, entries: &[PacketEntry]) 
             ScrollArea::vertical().id_salt("filter_packets").max_height(260.).auto_shrink([false, true]).show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 2.;
                 if packet_rows.is_empty() {
-                    let text = if search.is_empty() { "Packet types show up here once captured." } else { "No packet types match." };
+                    let text = if search.is_empty() {
+                        "Packet types show up here once captured."
+                    } else {
+                        "No packet types match."
+                    };
                     ui.label(RichText::new(text).small().color(theme::TEXT_DIM));
                 }
                 if let Some((i, rule)) = rule_rows(ui, &packet_rows, false) {

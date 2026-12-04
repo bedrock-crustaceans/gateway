@@ -1,15 +1,16 @@
-use crate::network::codec::{decode, encode, packet_id, read_frames, write_frames, Frame};
+use crate::network::Transport;
+use crate::network::codec::{Frame, decode, encode, packet_id, read_frames, write_frames};
 use crate::network::event::{Captured, NetworkEvent};
 use crate::network::login::ProxyKeys;
 use crate::network::source::Source;
-use crate::network::Transport;
 use crate::{BedrockConnection, BedrockProtocol};
 use bedrock::network::compression::Compression;
 use bedrock::network::error::CompressionError;
-use bedrock::network::tokio::transport::{NetherNetConnection, TransportLayerConnection};
 use bedrock::network::tokio::Connection;
+use bedrock::network::tokio::transport::{NetherNetConnection, TransportLayerConnection};
+use bedrock::protocol::ProtoVersion;
+use bedrock::protocol::codec::Packet;
 use bedrock::protocol::v662::packets::{ClientToServerHandshakePacket, LoginPacket, NetworkSettingsPacket, ServerToClientHandshakePacket};
-use bedrock::protocol::{Packet, ProtoVersion};
 use raknet_tokio::prelude::RakClient;
 use std::net::SocketAddr;
 use tokio::sync::mpsc::UnboundedSender;
@@ -47,7 +48,11 @@ pub async fn run(transport: Transport, client: BedrockConnection, target: Socket
         Transport::RakNet => {
             let mut raknet = RakClient::new(|conf| conf.protocol = BedrockProtocol::RAKNET_VERSION);
             let session = match raknet.start().await {
-                Ok(()) => raknet.connect(target).await.map(|session| TransportLayerConnection::RakNet(session.into())).map_err(|err| format!("Failed to connect to {target}: {err:?}")),
+                Ok(()) => raknet
+                    .connect(target)
+                    .await
+                    .map(|session| TransportLayerConnection::RakNet(session.into()))
+                    .map_err(|err| format!("Failed to connect to {target}: {err:?}")),
                 Err(err) => Err(format!("Failed to start upstream client: {err:?}")),
             };
             rak_client = Some(raknet);
@@ -110,6 +115,7 @@ impl Proxy {
             frame: frame.clone(),
             source,
             addr: self.addr,
+            at: chrono::Local::now(),
         });
     }
 
@@ -121,10 +127,7 @@ impl Proxy {
 
             match intercept(&frame) {
                 Some(BedrockProtocol::LoginPacket(mut login)) => {
-                    login.connection_request = self
-                        .keys
-                        .forge_login(&login.connection_request)
-                        .ok_or("Failed to rewrite login request")?;
+                    login.connection_request = self.keys.forge_login(&login.connection_request).ok_or("Failed to rewrite login request")?;
                     out.push(encode(&BedrockProtocol::LoginPacket(login)));
                 }
                 Some(BedrockProtocol::ClientToServerHandshakePacket(_)) => {}
@@ -144,11 +147,7 @@ impl Proxy {
 
             match intercept(&frame) {
                 Some(BedrockProtocol::ServerToClientHandshakePacket(handshake)) => {
-                    self.server.encryption = Some(
-                        self.keys
-                            .server_encryption(&handshake.handshake_web_token)
-                            .ok_or("Invalid server handshake")?,
-                    );
+                    self.server.encryption = Some(self.keys.server_encryption(&handshake.handshake_web_token).ok_or("Invalid server handshake")?);
                     let reply = BedrockProtocol::ClientToServerHandshakePacket(Box::new(ClientToServerHandshakePacket {}));
                     write_frames(&mut self.server, &[encode(&reply)]).await?;
                 }
@@ -180,12 +179,10 @@ mod tests {
     #[test]
     fn only_rewritten_packets_are_decoded_on_the_relay_path() {
         let login = encode(&BedrockProtocol::LoginPacket(Box::new(LoginPacket {
-            client_network_version: 2193,
+            client_network_version: 2225,
             connection_request: vec![],
         })));
-        let other = encode(&BedrockProtocol::RequestNetworkSettingsPacket(Box::new(RequestNetworkSettingsPacket {
-            client_network_version: 2193,
-        })));
+        let other = encode(&BedrockProtocol::RequestNetworkSettingsPacket(Box::new(RequestNetworkSettingsPacket { client_network_version: 2225 })));
 
         assert!(matches!(intercept(&login), Some(BedrockProtocol::LoginPacket(_))));
         assert!(intercept(&other).is_none());

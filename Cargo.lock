@@ -226,6 +226,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ar_archive_writer"
+version = "0.5.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec"
+dependencies = [
+ "object",
+]
+
+[[package]]
 name = "arboard"
 version = "3.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -520,6 +529,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "aws-lc-rs"
+version = "1.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53"
+dependencies = [
+ "aws-lc-sys",
+ "zeroize",
+]
+
+[[package]]
+name = "aws-lc-sys"
+version = "0.47.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8bfbe32ac36b3c428696ce315464181bc4029d689fd58e3f2a4e58c252242f52"
+dependencies = [
+ "cc",
+ "cmake",
+ "dunce",
+ "fs_extra",
+ "pkg-config",
+]
+
+[[package]]
 name = "base16ct"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -546,73 +578,1023 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 [[package]]
 name = "bedrock"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
+ "bedrock_addon",
+ "bedrock_addon_std",
  "bedrock_auth",
+ "bedrock_form",
  "bedrock_level",
- "bedrock_macros",
  "bedrock_network",
- "bedrock_protocol",
- "bedrock_protocol_core",
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_protocol",
  "bedrock_shared",
 ]
 
 [[package]]
-name = "bedrock_auth"
+name = "bedrock_addon"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
- "base64 0.23.1",
- "md-5 0.11.0",
- "p384",
- "rsa",
- "serde",
- "serde_json",
- "serde_repr",
- "sha2",
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_family_aim_assist",
+ "bedrock_addon_family_animation",
+ "bedrock_addon_family_animation_controller",
+ "bedrock_addon_family_atomic_client_entity",
+ "bedrock_addon_family_attachable",
+ "bedrock_addon_family_behavior_tree",
+ "bedrock_addon_family_biome",
+ "bedrock_addon_family_biomes_client",
+ "bedrock_addon_family_block",
+ "bedrock_addon_family_block_culling",
+ "bedrock_addon_family_blocks_json",
+ "bedrock_addon_family_camera",
+ "bedrock_addon_family_client_biome",
+ "bedrock_addon_family_client_entity",
+ "bedrock_addon_family_crafting_catalog",
+ "bedrock_addon_family_credits",
+ "bedrock_addon_family_ddui",
+ "bedrock_addon_family_deferred_settings",
+ "bedrock_addon_family_dialogue",
+ "bedrock_addon_family_dimension",
+ "bedrock_addon_family_entity",
+ "bedrock_addon_family_feature",
+ "bedrock_addon_family_feature_rules",
+ "bedrock_addon_family_flipbooks",
+ "bedrock_addon_family_fog",
+ "bedrock_addon_family_font",
+ "bedrock_addon_family_function",
+ "bedrock_addon_family_geometry",
+ "bedrock_addon_family_item",
+ "bedrock_addon_family_jigsaw",
+ "bedrock_addon_family_json_ui",
+ "bedrock_addon_family_lang",
+ "bedrock_addon_family_legacy_path_mapping",
+ "bedrock_addon_family_loading_messages",
+ "bedrock_addon_family_loot",
+ "bedrock_addon_family_material",
+ "bedrock_addon_family_music",
+ "bedrock_addon_family_particle",
+ "bedrock_addon_family_persona",
+ "bedrock_addon_family_poi",
+ "bedrock_addon_family_recipe",
+ "bedrock_addon_family_render_controller",
+ "bedrock_addon_family_script",
+ "bedrock_addon_family_server_config",
+ "bedrock_addon_family_server_sound_definitions",
+ "bedrock_addon_family_skin",
+ "bedrock_addon_family_sound_definitions",
+ "bedrock_addon_family_sound_file",
+ "bedrock_addon_family_sounds_json",
+ "bedrock_addon_family_spawn_groups",
+ "bedrock_addon_family_spawn_rules",
+ "bedrock_addon_family_splashes",
+ "bedrock_addon_family_structure",
+ "bedrock_addon_family_texture_atlas",
+ "bedrock_addon_family_texture_file",
+ "bedrock_addon_family_texture_list",
+ "bedrock_addon_family_texture_set",
+ "bedrock_addon_family_trade",
+ "bedrock_addon_family_ui_texture_info",
+ "bedrock_addon_family_voxel_shape",
+ "bedrock_addon_manifest",
+ "bedrock_addon_shared_animation",
+ "bedrock_addon_shared_biome_env",
+ "bedrock_addon_shared_scatter",
+ "bedrock_addon_shared_shapes",
+ "bedrock_addon_shared_spawn",
+ "bedrock_addon_shared_visual",
+ "bedrock_addon_storage",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "nbtx",
  "thiserror 2.0.21",
  "uuid",
 ]
 
 [[package]]
-name = "bedrock_level"
+name = "bedrock_addon_core"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
- "bedrock_shared",
- "bytemuck",
- "byteorder",
+ "bedrock_addon_schema",
+ "bedrock_addon_vanilla",
+ "bytes",
  "facet 0.50.0-rc.7",
- "leveldb",
- "miniz_oxide 0.9.1",
- "nbtx",
- "nohash-hasher",
- "rustc-hash 2.1.3",
- "serde",
- "smallvec 1.16.3",
+ "facet-format",
+ "facet-value",
+ "indexmap",
+ "molang",
+ "semver",
+ "stacker",
  "thiserror 2.0.21",
+ "uuid",
 ]
 
 [[package]]
-name = "bedrock_macros"
+name = "bedrock_addon_derive"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
- "nbtx",
+ "facet-macro-types 0.50.0-rc.7",
  "proc-macro2",
  "quote",
  "syn 3.0.7",
 ]
 
 [[package]]
+name = "bedrock_addon_family_aim_assist"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_animation"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_animation",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_animation_controller"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_animation",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_atomic_client_entity"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_visual",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_attachable"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "bedrock_addon_shared_visual",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_behavior_tree"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_biome"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_shared_biome_env",
+ "bedrock_addon_shared_shapes",
+ "bedrock_addon_support",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_biomes_client"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "bedrock_addon_support",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_block"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "nbtx",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_block_culling"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+]
+
+[[package]]
+name = "bedrock_addon_family_blocks_json"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_camera"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_client_biome"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_shared_biome_env",
+ "bedrock_addon_shared_shapes",
+ "bedrock_addon_support",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_client_entity"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_visual",
+]
+
+[[package]]
+name = "bedrock_addon_family_crafting_catalog"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_credits"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_ddui"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_deferred_settings"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_dialogue"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_dimension"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_entity"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "nbtx",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_feature"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_scatter",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_feature_rules"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_scatter",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_flipbooks"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_fog"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_font"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_function"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_geometry"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_item"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_shared_shapes",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "nbtx",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_jigsaw"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_json_ui"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_lang"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_legacy_path_mapping"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_loading_messages"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_loot"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_material"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_music"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_particle"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_derive",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_persona"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_poi"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_recipe"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_render_controller"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_script"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_manifest",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_server_config"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_family_script",
+ "bytes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_server_sound_definitions"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_skin"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_family_sound_definitions"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_sound_file"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "indexmap",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_family_sounds_json"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_spawn_groups"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_spawn",
+]
+
+[[package]]
+name = "bedrock_addon_family_spawn_rules"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_spawn",
+ "facet 0.50.0-rc.7",
+]
+
+[[package]]
+name = "bedrock_addon_family_splashes"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_structure"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "indexmap",
+ "nbtx",
+]
+
+[[package]]
+name = "bedrock_addon_family_texture_atlas"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_texture_file"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+]
+
+[[package]]
+name = "bedrock_addon_family_texture_list"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_texture_set"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_trade"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_ui_texture_info"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_family_voxel_shape"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+]
+
+[[package]]
+name = "bedrock_addon_manifest"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "md-5 0.11.0",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_addon_schema"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_derive",
+ "facet 0.50.0-rc.7",
+]
+
+[[package]]
+name = "bedrock_addon_shared_animation"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_shared_biome_env"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+]
+
+[[package]]
+name = "bedrock_addon_shared_scatter"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+]
+
+[[package]]
+name = "bedrock_addon_shared_shapes"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_shared_spawn"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+]
+
+[[package]]
+name = "bedrock_addon_shared_visual"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+ "bedrock_addon_shared_shapes",
+ "facet 0.50.0-rc.7",
+ "facet-value",
+ "indexmap",
+]
+
+[[package]]
+name = "bedrock_addon_std"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon",
+ "bytes",
+ "rayon",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_addon_storage"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "aes 0.8.4",
+ "bedrock_addon_core",
+ "brarchive",
+ "bytes",
+ "cfb8",
+ "ctr 0.9.2",
+ "facet 0.50.0-rc.7",
+ "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
+name = "bedrock_addon_support"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_addon_core",
+]
+
+[[package]]
+name = "bedrock_addon_vanilla"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+
+[[package]]
+name = "bedrock_auth"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "base64 0.23.1",
+ "md-5 0.11.0",
+ "p384",
+ "reqwest",
+ "rsa",
+ "serde",
+ "serde_json",
+ "serde_repr",
+ "sha2",
+ "thiserror 2.0.21",
+ "ureq",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_form"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "facet 0.50.0-rc.7",
+ "facet-format",
+ "facet-json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bedrock_level"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_shared",
+ "bstr",
+ "bytemuck",
+ "byteorder",
+ "facet 0.50.0-rc.7",
+ "indexmap",
+ "leveldb",
+ "miniz_oxide 0.9.1",
+ "nbtx",
+ "nohash-hasher",
+ "paste",
+ "rustc-hash 2.1.3",
+ "smallvec 1.16.3",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "bedrock_network"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
  "aes 0.9.3",
  "bedrock_auth",
- "bedrock_protocol",
- "bedrock_protocol_core",
+ "bedrock_network_core",
+ "bedrock_network_protocol",
  "byteorder",
  "bytes",
  "ctr 0.10.1",
@@ -632,24 +1614,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "bedrock_protocol"
+name = "bedrock_network_core"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
-dependencies = [
- "bedrock_macros",
- "bedrock_protocol_core",
- "byteorder",
- "nbtx",
- "strum",
- "strum_macros",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "bedrock_protocol_core"
-version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
  "byteorder",
  "nbtx",
@@ -661,12 +1628,762 @@ dependencies = [
 ]
 
 [[package]]
+name = "bedrock_network_macros"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.7",
+]
+
+[[package]]
+name = "bedrock_network_protocol"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_unknown",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v2168",
+ "bedrock_network_version_v2168hotfix4",
+ "bedrock_network_version_v2169",
+ "bedrock_network_version_v2193",
+ "bedrock_network_version_v2225",
+ "bedrock_network_version_v2259",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v819",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+]
+
+[[package]]
+name = "bedrock_network_version_traits"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+]
+
+[[package]]
+name = "bedrock_network_version_unknown"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v1001"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+ "nbtx",
+ "strum",
+ "strum_macros",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v2168"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v2168hotfix4"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v2168",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v2169"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v2168",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+]
+
+[[package]]
+name = "bedrock_network_version_v2193"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v2168",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v2225"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v2168",
+ "bedrock_network_version_v2193",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+ "nbtx",
+ "strum",
+ "strum_macros",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v2259"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v1001",
+ "bedrock_network_version_v2168",
+ "bedrock_network_version_v2193",
+ "bedrock_network_version_v2225",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "bedrock_network_version_v975",
+ "nbtx",
+ "strum",
+ "strum_macros",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v662"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "byteorder",
+ "nbtx",
+ "strum",
+ "strum_macros",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v671"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v685"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "byteorder",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v686"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v712"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v729"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v748"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v766"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v776"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v786"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v800"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v818"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v819"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "nbtx",
+ "tracing",
+]
+
+[[package]]
+name = "bedrock_network_version_v827"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v844"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v859"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v898"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v924"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v944"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "nbtx",
+ "strum",
+ "strum_macros",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "bedrock_network_version_v975"
+version = "0.1.0"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
+dependencies = [
+ "bedrock_network_core",
+ "bedrock_network_macros",
+ "bedrock_network_version_traits",
+ "bedrock_network_version_v662",
+ "bedrock_network_version_v671",
+ "bedrock_network_version_v685",
+ "bedrock_network_version_v686",
+ "bedrock_network_version_v712",
+ "bedrock_network_version_v729",
+ "bedrock_network_version_v748",
+ "bedrock_network_version_v766",
+ "bedrock_network_version_v776",
+ "bedrock_network_version_v786",
+ "bedrock_network_version_v800",
+ "bedrock_network_version_v818",
+ "bedrock_network_version_v827",
+ "bedrock_network_version_v844",
+ "bedrock_network_version_v859",
+ "bedrock_network_version_v898",
+ "bedrock_network_version_v924",
+ "bedrock_network_version_v944",
+ "nbtx",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "bedrock_shared"
 version = "0.1.0"
-source = "git+https://github.com/bedrock-crustaceans/bedrock-rs#49b58dcbb1e77371bdb68f9e86071c36c63e1eae"
+source = "git+https://github.com/bedrock-crustaceans/bedrock-rs?rev=9e40dc6b02b7f87e57cea60ed09564725b692474#9e40dc6b02b7f87e57cea60ed09564725b692474"
 dependencies = [
- "bedrock_macros",
- "bedrock_protocol_core",
+ "bedrock_network_core",
+ "bedrock_network_macros",
  "byteorder",
  "facet 0.50.0-rc.7",
  "tracing",
@@ -768,12 +2485,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "brarchive"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f73e90d299bab1d9867d899ed49d5ee1c32ad8a271cc6826ce09072506df1b7"
+dependencies = [
+ "byteorder",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "bstr"
 version = "1.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6bb31b46c14244e20ee9984b11bf5c992b91fb6939fea616e3512c8baecdbe5f"
 dependencies = [
  "memchr",
+ "regex-automata",
  "serde_core",
 ]
 
@@ -919,6 +2647,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cfb8"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "014c0a0e1ad0dae6a86c082db2f9bd7fe8c2c734227047d0d8b4d4a3a094a1e1"
+dependencies = [
+ "cipher 0.4.4",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -991,6 +2728,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bde03770d3df201d4fb868f2c9c59e66a3e4e2bd06692a0fe701e7103c7e84d4"
 dependencies = [
  "error-code",
+]
+
+[[package]]
+name = "cmake"
+version = "0.1.58"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"
+dependencies = [
+ "cc",
 ]
 
 [[package]]
@@ -1170,6 +2916,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "crossbeam-deque"
+version = "0.8.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a"
+dependencies = [
+ "crossbeam-epoch",
+ "crossbeam-utils",
+]
+
+[[package]]
+name = "crossbeam-epoch"
+version = "0.9.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d"
+dependencies = [
+ "crossbeam-utils",
+]
+
+[[package]]
 name = "crossbeam-utils"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1263,6 +3028,20 @@ name = "cursor-icon"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
+
+[[package]]
+name = "dashmap"
+version = "6.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6361d5c062261c78a176addb82d4c821ae42bed6089de0e12603cd25de2059c"
+dependencies = [
+ "cfg-if",
+ "crossbeam-utils",
+ "hashbrown 0.14.5",
+ "lock_api",
+ "once_cell",
+ "parking_lot_core",
+]
 
 [[package]]
 name = "data-encoding"
@@ -1394,6 +3173,12 @@ name = "dpi"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
+
+[[package]]
+name = "dunce"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "ecdsa"
@@ -1774,6 +3559,7 @@ dependencies = [
  "autocfg",
  "facet-core 0.50.0-rc.7",
  "facet-macros 0.50.0-rc.7",
+ "facet-reflect",
 ]
 
 [[package]]
@@ -1801,6 +3587,41 @@ dependencies = [
  "impls",
  "indexmap",
  "taxon",
+]
+
+[[package]]
+name = "facet-dessert"
+version = "0.50.0-rc.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ccdcd3b144d86fa7fc1780d344bb3581e9d050bf731cd4fbbfa155349993488"
+dependencies = [
+ "facet-core 0.50.0-rc.7",
+ "facet-reflect",
+]
+
+[[package]]
+name = "facet-format"
+version = "0.50.0-rc.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3c75a4fe14aef3c11614dc018e0c33ed3ac93bc7a8e6c006e0ffa0f7eb715685"
+dependencies = [
+ "facet-core 0.50.0-rc.7",
+ "facet-dessert",
+ "facet-path",
+ "facet-reflect",
+ "facet-solver",
+]
+
+[[package]]
+name = "facet-json"
+version = "0.50.0-rc.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91b8be2433eba7a2df5cb744714cb62d9ecee4db09722436d6acf68a921723cf"
+dependencies = [
+ "facet 0.50.0-rc.7",
+ "facet-core 0.50.0-rc.7",
+ "facet-format",
+ "facet-reflect",
 ]
 
 [[package]]
@@ -1912,6 +3733,29 @@ dependencies = [
  "facet-path",
  "hashbrown 0.17.1",
  "smallvec 2.0.0-beta.2",
+]
+
+[[package]]
+name = "facet-solver"
+version = "0.50.0-rc.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dbf7661c49144bf0b2f87a9a2088dce873838034734fa749da41d461ce9bad9b"
+dependencies = [
+ "facet-core 0.50.0-rc.7",
+ "facet-reflect",
+ "strsim",
+]
+
+[[package]]
+name = "facet-value"
+version = "0.50.0-rc.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "408ab3eed05a33bf14d75ec0419e883eb67f6aabad7a79be9cb6d1513ff42b65"
+dependencies = [
+ "facet-core 0.50.0-rc.7",
+ "facet-format",
+ "facet-reflect",
+ "indexmap",
 ]
 
 [[package]]
@@ -2031,6 +3875,12 @@ checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
 ]
+
+[[package]]
+name = "fs_extra"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
 name = "futures"
@@ -2178,8 +4028,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "wasi",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -2201,9 +4053,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "r-efi 6.0.0",
  "rand_core 0.10.1",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -2390,6 +4244,12 @@ dependencies = [
 
 [[package]]
 name = "hashbrown"
+version = "0.14.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1"
+
+[[package]]
+name = "hashbrown"
 version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
@@ -2567,9 +4427,11 @@ dependencies = [
  "percent-encoding",
  "pin-project-lite",
  "socket2",
+ "system-configuration",
  "tokio",
  "tower-service",
  "tracing",
+ "windows-registry",
 ]
 
 [[package]]
@@ -2993,6 +4855,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
+name = "lru-slab"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
+
+[[package]]
 name = "md-5"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3089,6 +4957,18 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "molang"
+version = "1.0.0"
+source = "git+https://github.com/bedrock-crustaceans/molang#b0916162771c940375a2eefb0635abcd4aa72eda"
+dependencies = [
+ "bitflags 2.13.2",
+ "dashmap",
+ "facet 0.50.0-rc.7",
+ "semver",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -3673,6 +5553,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "object"
+version = "0.39.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "oid-registry"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4123,6 +6012,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
+name = "psm"
+version = "0.1.32"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622"
+dependencies = [
+ "ar_archive_writer",
+ "cc",
+]
+
+[[package]]
 name = "ptr_meta"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4161,6 +6060,63 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "quinn"
+version = "0.11.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4051e23e9185c255a7e33ef59cdbca87a22d359052eecd22fc6b901fb37d9d11"
+dependencies = [
+ "bytes",
+ "cfg_aliases",
+ "pin-project-lite",
+ "quinn-proto",
+ "quinn-udp",
+ "rustc-hash 2.1.3",
+ "rustls",
+ "socket2",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "web-time",
+]
+
+[[package]]
+name = "quinn-proto"
+version = "0.11.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe"
+dependencies = [
+ "aws-lc-rs",
+ "bytes",
+ "getrandom 0.4.3",
+ "lru-slab",
+ "rand 0.10.3",
+ "rand_pcg",
+ "ring",
+ "rustc-hash 2.1.3",
+ "rustls",
+ "rustls-pki-types",
+ "slab",
+ "thiserror 2.0.21",
+ "tinyvec",
+ "tracing",
+ "web-time",
+]
+
+[[package]]
+name = "quinn-udp"
+version = "0.5.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016"
+dependencies = [
+ "cfg_aliases",
+ "libc",
+ "once_cell",
+ "socket2",
+ "tracing",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4253,6 +6209,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
+name = "rand_pcg"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eb95882a1e14462c69aea9984bb261293ccfe6022ef8de0eda18bd5afb0052df"
+dependencies = [
+ "rand_core 0.10.1",
+]
+
+[[package]]
 name = "range-alloc"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4274,6 +6239,26 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
  "objc2-quartz-core 0.3.2",
+]
+
+[[package]]
+name = "rayon"
+version = "1.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fb39b166781f92d482534ef4b4b1b2568f42613b53e5b6c160e24cfbfa30926d"
+dependencies = [
+ "either",
+ "rayon-core",
+]
+
+[[package]]
+name = "rayon-core"
+version = "1.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91"
+dependencies = [
+ "crossbeam-deque",
+ "crossbeam-utils",
 ]
 
 [[package]]
@@ -4329,6 +6314,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "regex-automata"
+version = "0.4.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+
+[[package]]
 name = "rend"
 version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4365,6 +6356,7 @@ dependencies = [
  "mime",
  "percent-encoding",
  "pin-project-lite",
+ "quinn",
  "rustls",
  "rustls-pki-types",
  "rustls-platform-verifier",
@@ -4790,6 +6782,8 @@ version = "0.23.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d41d731c7d2f962d1ccc364cec258de3c0e93b38c2fb3ba97ac74513048d634"
 dependencies = [
+ "aws-lc-rs",
+ "log",
  "once_cell",
  "ring",
  "rustls-pki-types",
@@ -4825,6 +6819,7 @@ version = "1.15.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f4925028c7eb5d1fcdaf196971378ed9d2c1c4efc7dc5d011256f76c99c0a96"
 dependencies = [
+ "web-time",
  "zeroize",
 ]
 
@@ -4861,6 +6856,7 @@ version = "0.103.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f3c3cf1d8b1e7d4927e2d154c3fcb02979afb9939629c62cd9048d4f07b60ac2"
 dependencies = [
+ "aws-lc-rs",
  "ring",
  "rustls-pki-types",
  "untrusted",
@@ -5279,6 +7275,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
+name = "stacker"
+version = "0.1.25"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967"
+dependencies = [
+ "cc",
+ "cfg-if",
+ "libc",
+ "psm",
+ "windows-sys 0.60.2",
+]
+
+[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5380,6 +7389,27 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.7",
+]
+
+[[package]]
+name = "system-configuration"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a13f3d0daba03132c0aa9767f98351b3488edc2c100cda2d2ec2b04f3d8d3c8b"
+dependencies = [
+ "bitflags 2.13.2",
+ "core-foundation 0.9.4",
+ "system-configuration-sys",
+]
+
+[[package]]
+name = "system-configuration-sys"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e1d1b10ced5ca923a1fcb8d03e96b8d3268065d724548c0211415ff6ac6bac4"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
 ]
 
 [[package]]
@@ -5755,6 +7785,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "typed-path"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54ec2755506471f54baf5e4bb5499d8e510cc1caf271270e778a736bd2d7336c"
+
+[[package]]
 name = "typeid"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5825,6 +7861,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
+name = "ureq"
+version = "3.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a7ac20be9b7726e0bbdbf974c059676d9acb1cd414961f570a4e8231cacd7fc"
+dependencies = [
+ "base64 0.23.1",
+ "flate2",
+ "log",
+ "percent-encoding",
+ "rustls",
+ "rustls-pki-types",
+ "ureq-proto",
+ "utf8-zero",
+ "webpki-roots",
+]
+
+[[package]]
+name = "ureq-proto"
+version = "0.6.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "841583fc36089d7d59419568ae157f43a5a03a2e5a81ba87c77d1596ef46e922"
+dependencies = [
+ "base64 0.23.1",
+ "http",
+ "httparse",
+ "log",
+]
+
+[[package]]
 name = "url"
 version = "2.5.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5835,6 +7900,12 @@ dependencies = [
  "percent-encoding",
  "serde",
 ]
+
+[[package]]
+name = "utf8-zero"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e"
 
 [[package]]
 name = "utf8_iter"
@@ -6164,6 +8235,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "webpki-roots"
+version = "1.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
+dependencies = [
+ "rustls-pki-types",
+]
+
+[[package]]
 name = "weezl"
 version = "0.1.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6464,6 +8544,17 @@ checksum = "6e2e40844ac143cdb44aead537bbf727de9b044e107a0f1220392177d15b0f26"
 dependencies = [
  "windows-core",
  "windows-link",
+]
+
+[[package]]
+name = "windows-registry"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02752bf7fbdcce7f2a27a742f798510f3e5ad88dbe84871e5168e2120c3d5720"
+dependencies = [
+ "windows-link",
+ "windows-result",
+ "windows-strings",
 ]
 
 [[package]]
@@ -7061,6 +9152,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "zip"
+version = "8.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d04a6b5381502aa6087c94c669499eb1602eb9c5e8198e534de571f7154809b"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "indexmap",
+ "memchr",
+ "typed-path",
+ "zopfli",
+]
+
+[[package]]
 name = "zlib-rs"
 version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7071,6 +9176,18 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[package]]
+name = "zopfli"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aaf7fc5d30c28483d93805c4a5e12b05bbb52407fa67c5f8bd552374cd01fb11"
+dependencies = [
+ "bumpalo",
+ "crc32fast",
+ "log",
+ "simd-adler32",
+]
 
 [[package]]
 name = "zune-core"

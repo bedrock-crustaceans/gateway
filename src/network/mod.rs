@@ -1,16 +1,16 @@
-use crate::network::command::NetworkCommand;
-use crate::network::codec::decode_dyn;
-use crate::network::event::{Captured, NetworkEvent};
 use crate::BedrockProtocol;
+use crate::network::codec::decode_checked;
+use crate::network::command::NetworkCommand;
+use crate::network::event::{Captured, NetworkEvent};
 use bedrock::network::nethernet::IdentityStore;
-use bedrock::network::tokio::transport::NetherNetConnection;
 use bedrock::network::tokio::Listener;
+use bedrock::network::tokio::transport::NetherNetConnection;
 use bedrock::protocol::ProtoVersion;
 use raknet_tokio::prelude::RakClient;
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 use std::time::Duration;
-use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::task::JoinSet;
 use tokio::time::interval;
 
@@ -76,13 +76,7 @@ impl Network {
     }
 }
 
-async fn run(
-    transport: Transport,
-    rx_addr: SocketAddr,
-    tx_addr: SocketAddr,
-    mut cm_rx: UnboundedReceiver<NetworkCommand>,
-    ev_tx: UnboundedSender<NetworkEvent>,
-) -> Result<(), String> {
+async fn run(transport: Transport, rx_addr: SocketAddr, tx_addr: SocketAddr, mut cm_rx: UnboundedReceiver<NetworkCommand>, ev_tx: UnboundedSender<NetworkEvent>) -> Result<(), String> {
     let builder = Listener::builder()
         .name("Gateway")
         .sub_name("https://bedrock-crustaceans.org/gateway")
@@ -158,8 +152,9 @@ fn spawn_decoder(ev_tx: UnboundedSender<NetworkEvent>) -> UnboundedSender<Captur
     std::thread::spawn(move || {
         while let Some(captured) = rx.blocking_recv() {
             let event = match captured {
-                Captured::Packet { frame, source, addr } => NetworkEvent::Packet {
-                    packet: decode_dyn(&frame),
+                Captured::Packet { frame, source, addr, at } => NetworkEvent::Packet {
+                    decoded: decode_checked(&frame),
+                    at,
                     frame,
                     source,
                     addr,

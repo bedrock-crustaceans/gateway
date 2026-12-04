@@ -1,9 +1,10 @@
+use crate::network::codec::{Decoded, Issue};
 use crate::network::source::Source;
 use crate::ui::filter::{Filter, PacketInfo, Rule};
-use crate::ui::inspector::{InspectorTab, Inspection};
+use crate::ui::inspector::{Inspection, InspectorTab};
 use crate::ui::theme;
 use bedrock::network::motd::BedrockMOTD;
-use bedrock::protocol::PacketDyn;
+use bedrock::protocol::codec::PacketDyn;
 use chrono::{DateTime, Local};
 use egui::{Align, Label, Layout, Panel, RichText, ScrollArea, Sense, Ui};
 use egui_extras::{Column, TableBuilder};
@@ -15,11 +16,33 @@ pub struct PacketEntry {
     pub addr: SocketAddr,
     pub frame: Vec<u8>,
     pub packet: Box<dyn PacketDyn>,
+    pub name: &'static str,
+    pub issue: Option<Issue>,
+    pub disconnect: Option<String>,
 }
 
 impl PacketEntry {
     pub fn name(&self) -> &'static str {
-        self.packet.meta().name
+        self.name
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum Severity {
+    Info,
+    Error,
+}
+
+pub struct LogEntry {
+    pub at: DateTime<Local>,
+    pub severity: Severity,
+    pub text: String,
+}
+
+pub fn dir_label(source: Source) -> &'static str {
+    match source {
+        Source::Client => "C2S",
+        Source::Server => "S2C",
     }
 }
 
@@ -35,7 +58,8 @@ pub struct Capture {
     pub paused: bool,
     pub follow: bool,
     pub motd: String,
-    pub events: Vec<String>,
+    pub events: Vec<LogEntry>,
+    pub issues: usize,
     pub inspection: Option<Inspection>,
     pub view: View,
     pub inspector_tab: InspectorTab,
@@ -50,6 +74,7 @@ impl Default for Capture {
             follow: true,
             motd: String::new(),
             events: Vec::new(),
+            issues: 0,
             inspection: None,
             view: View::Packets,
             inspector_tab: InspectorTab::default(),
@@ -58,37 +83,57 @@ impl Default for Capture {
 }
 
 impl Capture {
-    pub fn push(&mut self, packet: Box<dyn PacketDyn>, frame: Vec<u8>, source: Source, addr: SocketAddr) {
+    pub fn push(&mut self, decoded: Decoded, frame: Vec<u8>, source: Source, addr: SocketAddr, at: DateTime<Local>) {
+        if let Some(issue) = &decoded.issue {
+            self.issues += 1;
+            self.log_at(
+                at,
+                Severity::Error,
+                format!("{} {} (id {}, {} bytes): {}", dir_label(source), decoded.name, decoded.packet.id(), frame.len(), issue.describe()),
+            );
+        }
+        if let Some(summary) = &decoded.disconnect {
+            self.log_at(at, Severity::Error, format!("{} DISCONNECT PACKET: {summary}", dir_label(source)));
+        }
         if self.paused {
             return;
         }
 
         self.entries.push(PacketEntry {
-            timestamp: Local::now(),
+            timestamp: at,
             source,
             addr,
             frame,
-            packet,
+            packet: decoded.packet,
+            name: decoded.name,
+            issue: decoded.issue,
+            disconnect: decoded.disconnect,
         });
     }
 
     pub fn set_motd(&mut self, raw: &[u8]) {
         self.motd = match BedrockMOTD::parse(raw) {
-            Ok(motd) => format!(
-                "{}  ·  {} (protocol {})  ·  {}/{} players",
-                motd.name, motd.version, motd.protocol, motd.player_count, motd.player_max
-            ),
+            Ok(motd) => format!("{}  ·  {} (protocol {})  ·  {}/{} players", motd.name, motd.version, motd.protocol, motd.player_count, motd.player_max),
             Err(_) => String::from_utf8_lossy(raw).into_owned(),
         };
     }
 
     pub fn log(&mut self, msg: String) {
-        self.events.push(format!("{}  {msg}", Local::now().format("%H:%M:%S")));
+        self.log_at(Local::now(), Severity::Info, msg);
+    }
+
+    pub fn log_error(&mut self, msg: String) {
+        self.log_at(Local::now(), Severity::Error, msg);
+    }
+
+    pub fn log_at(&mut self, at: DateTime<Local>, severity: Severity, text: String) {
+        self.events.push(LogEntry { at, severity, text });
     }
 
     pub fn clear(&mut self) {
         self.entries.clear();
         self.events.clear();
+        self.issues = 0;
         self.inspection = None;
     }
 
@@ -132,10 +177,7 @@ pub fn main_view(ui: &mut Ui, capture: &mut Capture) {
     } else {
         format!("Packets  {} / {}", visible.len(), capture.entries.len())
     };
-    let tabs = [
-        (View::Packets, packets_label),
-        (View::Log, format!("Log  {}", capture.events.len())),
-    ];
+    let tabs = [(View::Packets, packets_label), (View::Log, format!("Log  {}", capture.events.len()))];
     theme::tabs(ui, &mut capture.view, &tabs);
     ui.add_space(6.);
 
@@ -153,7 +195,11 @@ fn packet_table(ui: &mut Ui, capture: &mut Capture, visible: Vec<usize>) {
     if visible.is_empty() {
         ui.add_space(40.);
         ui.vertical_centered(|ui| {
-            let hint = if capture.entries.is_empty() { "No packets yet. Start the proxy and connect a client." } else { "No packets match the filter." };
+            let hint = if capture.entries.is_empty() {
+                "No packets yet. Start the proxy and connect a client."
+            } else {
+                "No packets match the filter."
+            };
             ui.label(RichText::new(hint).color(theme::TEXT_DIM));
         });
         return;
@@ -197,8 +243,22 @@ fn packet_table(ui: &mut Ui, capture: &mut Capture, visible: Vec<usize>) {
                 });
                 row.col(|ui| {
                     let unknown = entry.name() == "UnknownPacket";
-                    let name = if unknown { format!("Unknown ({})", entry.packet.id()) } else { entry.name().to_string() };
-                    ui.add(Label::new(RichText::new(name).color(if unknown { theme::DANGER } else { theme::TEXT })).selectable(false).truncate());
+                    let name = match (&entry.issue, entry.disconnect.is_some()) {
+                        (Some(Issue::Failed(_)), _) if unknown => {
+                            format!("DECODE FAILED: Unknown ({})", entry.packet.id())
+                        }
+                        (Some(Issue::Failed(_)), _) => {
+                            format!("DECODE FAILED: {} ({})", entry.name(), entry.packet.id())
+                        }
+                        (Some(Issue::Leftover(bytes)), _) => {
+                            format!("{} (+{bytes} unread)", entry.name())
+                        }
+                        (None, true) => format!("DISCONNECT: {}", entry.name()),
+                        (None, false) if unknown => format!("Unknown ({})", entry.packet.id()),
+                        (None, false) => entry.name().to_string(),
+                    };
+                    let flagged = entry.issue.is_some() || entry.disconnect.is_some() || unknown;
+                    ui.add(Label::new(RichText::new(name).color(if flagged { theme::DANGER } else { theme::TEXT })).selectable(false).truncate());
                 });
                 row.col(|ui| {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -247,30 +307,36 @@ fn log_view(ui: &mut Ui, capture: &Capture) {
             ui.label(RichText::new("Connections, disconnects and errors show up here.").color(theme::TEXT_DIM));
         }
         for event in &capture.events {
-            ui.label(RichText::new(event).monospace());
+            let color = if event.severity == Severity::Error { theme::DANGER } else { theme::TEXT };
+            ui.label(RichText::new(format!("{}  {}", event.at.format("%H:%M:%S%.3f"), event.text)).monospace().color(color));
         }
     });
 }
 
 pub fn status_bar(ui: &mut Ui, capture: &Capture, running: bool) {
-    Panel::bottom("status").frame(theme::panel_frame(theme::SURFACE).inner_margin(egui::Margin::symmetric(10, 4))).show(ui, |ui| {
-        ui.horizontal(|ui| {
-            let (dot, text) = match (running, capture.motd.is_empty()) {
-                (false, _) => (theme::TEXT_DIM, "Stopped".to_string()),
-                (true, true) => (theme::DANGER, "Target not responding".to_string()),
-                (true, false) => (theme::CLIENT, capture.motd.clone()),
-            };
-            ui.label(RichText::new(egui_phosphor::fill::CIRCLE).small().color(dot));
-            ui.label(RichText::new(text).small().color(theme::TEXT_DIM));
+    Panel::bottom("status")
+        .frame(theme::panel_frame(theme::SURFACE).inner_margin(egui::Margin::symmetric(10, 4)))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                let (dot, text) = match (running, capture.motd.is_empty()) {
+                    (false, _) => (theme::TEXT_DIM, "Stopped".to_string()),
+                    (true, true) => (theme::DANGER, "Target not responding".to_string()),
+                    (true, false) => (theme::CLIENT, capture.motd.clone()),
+                };
+                ui.label(RichText::new(egui_phosphor::fill::CIRCLE).small().color(dot));
+                ui.label(RichText::new(text).small().color(theme::TEXT_DIM));
 
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if capture.paused {
-                    ui.label(RichText::new("PAUSED").small().strong().color(theme::DANGER));
-                }
-                ui.label(RichText::new(format!("{} packets", capture.entries.len())).small().color(theme::TEXT_DIM));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if capture.paused {
+                        ui.label(RichText::new("PAUSED").small().strong().color(theme::DANGER));
+                    }
+                    ui.label(RichText::new(format!("{} packets", capture.entries.len())).small().color(theme::TEXT_DIM));
+                    if capture.issues > 0 {
+                        ui.label(RichText::new(format!("{} decode issues", capture.issues)).small().strong().color(theme::DANGER));
+                    }
+                });
             });
         });
-    });
 }
 
 fn format_size(bytes: usize) -> String {
