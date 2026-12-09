@@ -3997,7 +3997,6 @@ dependencies = [
  "egui-phosphor",
  "egui_extras",
  "p384",
- "raknet-tokio",
  "rand 0.10.4",
  "reqwest",
  "serde",

@@ -2,7 +2,7 @@ pub mod network;
 pub mod ui;
 
 use crate::network::event::NetworkEvent;
-use crate::network::{AuthMode, Network, Transport};
+use crate::network::{AuthMode, Network};
 use crate::ui::capture::Capture;
 use bedrock::network::tokio::Connection;
 use bedrock::protocol::V2225;
@@ -43,7 +43,6 @@ pub struct GatewayApp {
 
 pub enum AppState {
     Setup {
-        transport: Transport,
         proxy_addr: String,
         proxy_addr_valid: bool,
         server_addr: String,
@@ -55,7 +54,6 @@ pub enum AppState {
 }
 
 const AUTH_KEY: &str = "auth_mode";
-const TRANSPORT_KEY: &str = "transport";
 const PROXY_ADDR_KEY: &str = "proxy_addr";
 const SERVER_ADDR_KEY: &str = "server_addr";
 const FILTER_KEY: &str = "filter";
@@ -75,7 +73,6 @@ impl GatewayApp {
 
         Self {
             state: AppState::Setup {
-                transport: storage.and_then(|s| get_value(s, TRANSPORT_KEY)).unwrap_or_default(),
                 proxy_addr: get(PROXY_ADDR_KEY).unwrap_or_else(|| "0.0.0.0:19132".into()),
                 proxy_addr_valid: true,
                 server_addr: get(SERVER_ADDR_KEY).unwrap_or_else(|| "127.0.0.1:19133".into()),
@@ -89,13 +86,10 @@ impl GatewayApp {
 
 impl App for GatewayApp {
     fn save(&mut self, storage: &mut dyn Storage) {
-        let (transport, proxy_addr, server_addr) = match &self.state {
-            AppState::Setup {
-                transport, proxy_addr, server_addr, ..
-            } => (*transport, proxy_addr.clone(), server_addr.clone()),
-            AppState::Running { network } => (network.transport, network.rx_addr.to_string(), network.tx_addr.to_string()),
+        let (proxy_addr, server_addr) = match &self.state {
+            AppState::Setup { proxy_addr, server_addr, .. } => (proxy_addr.clone(), server_addr.clone()),
+            AppState::Running { network } => (network.rx_addr.to_string(), network.tx_addr.to_string()),
         };
-        set_value(storage, TRANSPORT_KEY, &transport);
         set_value(storage, AUTH_KEY, &self.auth);
         set_value(storage, PROXY_ADDR_KEY, &proxy_addr);
         set_value(storage, SERVER_ADDR_KEY, &server_addr);

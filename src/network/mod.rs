@@ -6,8 +6,6 @@ use crate::network::microsoft::Microsoft;
 use bedrock::network::nethernet::IdentityStore;
 use bedrock::network::tokio::Listener;
 use bedrock::network::tokio::transport::NetherNetConnection;
-use bedrock::protocol::ProtoVersion;
-use raknet_tokio::prelude::RakClient;
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 use std::time::Duration;
@@ -24,24 +22,6 @@ pub mod login;
 pub mod microsoft;
 pub mod proxy;
 pub mod source;
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Transport {
-    #[default]
-    RakNet,
-    NetherNet,
-}
-
-impl Transport {
-    pub const ALL: [Transport; 2] = [Transport::RakNet, Transport::NetherNet];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Transport::RakNet => "RakNet",
-            Transport::NetherNet => "NetherNet (HTTP)",
-        }
-    }
-}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AuthMode {
@@ -62,7 +42,6 @@ impl AuthMode {
 }
 
 pub struct Network {
-    pub transport: Transport,
     pub auth: AuthMode,
     pub rx_addr: SocketAddr,
     pub tx_addr: SocketAddr,
@@ -72,25 +51,17 @@ pub struct Network {
 }
 
 impl Network {
-    pub fn new(transport: Transport, auth: AuthMode, rx_addr: SocketAddr, tx_addr: SocketAddr) -> Self {
+    pub fn new(auth: AuthMode, rx_addr: SocketAddr, tx_addr: SocketAddr) -> Self {
         let (cm_tx, cm_rx) = unbounded_channel();
         let (ev_tx, ev_rx) = unbounded_channel();
 
         tokio::spawn(async move {
-            if let Err(err) = run(transport, auth, rx_addr, tx_addr, cm_rx, ev_tx.clone()).await {
+            if let Err(err) = run(auth, rx_addr, tx_addr, cm_rx, ev_tx.clone()).await {
                 _ = ev_tx.send(NetworkEvent::Error(err));
             }
         });
 
-        Network {
-            transport,
-            auth,
-            rx_addr,
-            tx_addr,
-
-            cm_tx,
-            ev_rx,
-        }
+        Network { auth, rx_addr, tx_addr, cm_tx, ev_rx }
     }
 
     pub fn close(&self) {
@@ -98,7 +69,7 @@ impl Network {
     }
 }
 
-async fn run(transport: Transport, auth: AuthMode, rx_addr: SocketAddr, tx_addr: SocketAddr, mut cm_rx: UnboundedReceiver<NetworkCommand>, ev_tx: UnboundedSender<NetworkEvent>) -> Result<(), String> {
+async fn run(auth: AuthMode, rx_addr: SocketAddr, tx_addr: SocketAddr, mut cm_rx: UnboundedReceiver<NetworkCommand>, ev_tx: UnboundedSender<NetworkEvent>) -> Result<(), String> {
     let online = match auth {
         AuthMode::Offline => None,
         AuthMode::Online => {
@@ -125,46 +96,23 @@ async fn run(transport: Transport, auth: AuthMode, rx_addr: SocketAddr, tx_addr:
         .sub_name("https://bedrock-crustaceans.org/gateway")
         .max_players(1000)
         .protocol::<BedrockProtocol>();
-    let builder = match transport {
-        Transport::RakNet => builder.raknet(rx_addr),
-        Transport::NetherNet => {
-            let store = IdentityStore::load_or_generate(NETHERNET_IDENTITY_PATH).map_err(|e| format!("Failed to prepare NetherNet identity: {e}"))?;
-            builder.nethernet_http(rx_addr, store.identity().map_err(|e| format!("Invalid NetherNet identity: {e}"))?)
-        }
-    };
+    let store = IdentityStore::load_or_generate(NETHERNET_IDENTITY_PATH).map_err(|e| format!("Failed to prepare NetherNet identity: {e}"))?;
+    let builder = builder.nethernet_http(rx_addr, store.identity().map_err(|e| format!("Invalid NetherNet identity: {e}"))?);
     let mut server = builder.bind().await.map_err(|e| format!("Failed to bind {rx_addr}: {e}"))?;
 
     let capture = spawn_decoder(ev_tx.clone());
     let mut tasks = JoinSet::new();
 
     let ping_tx = ev_tx.clone();
-    match transport {
-        Transport::RakNet => {
-            let mut pinger = RakClient::new(|conf| conf.protocol = BedrockProtocol::RAKNET_VERSION);
-            pinger.start().await.map_err(|e| format!("Failed to start client: {e:?}"))?;
-
-            tasks.spawn(async move {
-                let mut tick = interval(Duration::from_secs(3));
-                loop {
-                    tick.tick().await;
-                    if let Ok((msg, _)) = pinger.ping(tx_addr).await {
-                        _ = ping_tx.send(NetworkEvent::Pong(msg));
-                    }
-                }
-            });
+    tasks.spawn(async move {
+        let mut tick = interval(Duration::from_secs(3));
+        loop {
+            tick.tick().await;
+            if let Ok(motd) = NetherNetConnection::query_http(tx_addr).await {
+                _ = ping_tx.send(NetworkEvent::Pong(Box::<[u8]>::from(&motd)));
+            }
         }
-        Transport::NetherNet => {
-            tasks.spawn(async move {
-                let mut tick = interval(Duration::from_secs(3));
-                loop {
-                    tick.tick().await;
-                    if let Ok(motd) = NetherNetConnection::query_http(tx_addr).await {
-                        _ = ping_tx.send(NetworkEvent::Pong(Box::<[u8]>::from(&motd)));
-                    }
-                }
-            });
-        }
-    }
+    });
 
     loop {
         tokio::select! {
@@ -173,7 +121,7 @@ async fn run(transport: Transport, auth: AuthMode, rx_addr: SocketAddr, tx_addr:
             },
             connection = server.accept::<BedrockProtocol>() => match connection {
                 Ok(connection) => {
-                    tasks.spawn(proxy::run(transport, connection, tx_addr, online.clone(), capture.clone()));
+                    tasks.spawn(proxy::run(connection, tx_addr, online.clone(), capture.clone()));
                 }
                 Err(err) => {
                     _ = ev_tx.send(NetworkEvent::Error(format!("Listener closed: {err:?}")));

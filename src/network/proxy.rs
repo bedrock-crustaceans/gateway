@@ -1,4 +1,3 @@
-use crate::network::Transport;
 use crate::network::codec::{Frame, decode, encode, packet_id, read_frames, write_frames};
 use crate::network::event::{Captured, NetworkEvent};
 use crate::network::login::ProxyKeys;
@@ -9,10 +8,8 @@ use bedrock::network::compression::Compression;
 use bedrock::network::error::CompressionError;
 use bedrock::network::tokio::Connection;
 use bedrock::network::tokio::transport::{NetherNetConnection, TransportLayerConnection};
-use bedrock::protocol::ProtoVersion;
 use bedrock::protocol::codec::Packet;
 use bedrock::protocol::v662::packets::{ClientToServerHandshakePacket, LoginPacket, NetworkSettingsPacket, ServerToClientHandshakePacket};
-use raknet_tokio::prelude::RakClient;
 use std::net::SocketAddr;
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -41,30 +38,14 @@ struct Proxy {
     capture: UnboundedSender<Captured>,
 }
 
-pub async fn run(transport: Transport, client: BedrockConnection, target: SocketAddr, online: Option<Microsoft>, capture: UnboundedSender<Captured>) {
+pub async fn run(client: BedrockConnection, target: SocketAddr, online: Option<Microsoft>, capture: UnboundedSender<Captured>) {
     let addr = client.get_socket_addr();
     _ = capture.send(Captured::Event(NetworkEvent::Connected(addr)));
 
-    let mut rak_client = None;
-    let upstream = match transport {
-        Transport::RakNet => {
-            let mut raknet = RakClient::new(|conf| conf.protocol = BedrockProtocol::RAKNET_VERSION);
-            let session = match raknet.start().await {
-                Ok(()) => raknet
-                    .connect(target)
-                    .await
-                    .map(|session| TransportLayerConnection::RakNet(session.into()))
-                    .map_err(|err| format!("Failed to connect to {target}: {err:?}")),
-                Err(err) => Err(format!("Failed to start upstream client: {err:?}")),
-            };
-            rak_client = Some(raknet);
-            session
-        }
-        Transport::NetherNet => NetherNetConnection::connect_http(target)
-            .await
-            .map(TransportLayerConnection::NetherNet)
-            .map_err(|err| format!("Failed to connect to {target}: {err}")),
-    };
+    let upstream = NetherNetConnection::connect_http(target)
+        .await
+        .map(TransportLayerConnection::NetherNet)
+        .map_err(|err| format!("Failed to connect to {target}: {err}"));
 
     let reason = match upstream {
         Ok(upstream) => {
@@ -87,9 +68,6 @@ pub async fn run(transport: Transport, client: BedrockConnection, target: Socket
         }
     };
 
-    if let Some(mut raknet) = rak_client {
-        raknet.stop().await;
-    }
     _ = capture.send(Captured::Event(NetworkEvent::Disconnected(addr, reason)));
 }
 

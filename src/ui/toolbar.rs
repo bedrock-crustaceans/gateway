@@ -1,4 +1,4 @@
-use crate::network::{AuthMode, Network, Transport};
+use crate::network::{AuthMode, Network};
 use crate::ui::filter;
 use crate::ui::theme;
 use crate::{AppState, GatewayApp};
@@ -35,17 +35,11 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
 
             match &mut app.state {
                 AppState::Setup {
-                    transport,
                     proxy_addr,
                     proxy_addr_valid,
                     server_addr,
                     server_addr_valid,
                 } => {
-                    egui::ComboBox::from_id_salt("transport").selected_text(transport.label()).show_ui(ui, |ui| {
-                        for option in Transport::ALL {
-                            ui.selectable_value(transport, option, option.label());
-                        }
-                    });
                     egui::ComboBox::from_id_salt("auth").selected_text(app.auth.label()).show_ui(ui, |ui| {
                         for option in AuthMode::ALL {
                             ui.selectable_value(&mut app.auth, option, option.label());
@@ -60,7 +54,7 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
                                 app.capture.clear();
                                 app.capture.motd.clear();
                                 app.state = AppState::Running {
-                                    network: Network::new(*transport, app.auth, proxy, server),
+                                    network: Network::new(app.auth, proxy, server),
                                 };
                                 return;
                             }
@@ -73,14 +67,13 @@ pub fn toolbar(ui: &mut Ui, app: &mut GatewayApp) {
                 }
 
                 AppState::Running { network } => {
-                    ui.label(RichText::new(format!("{}  ·  {}", network.transport.label(), network.auth.label())).small().color(theme::TEXT_DIM));
+                    ui.label(RichText::new(format!("NetherNet (HTTP)  ·  {}", network.auth.label())).small().color(theme::TEXT_DIM));
                     addr_field(ui, "Proxy", &mut network.rx_addr.to_string(), true, false);
                     addr_field(ui, "Target", &mut network.tx_addr.to_string(), true, false);
 
                     if primary_button(ui, fill::STOP, "Stop", theme::DANGER).clicked() {
                         network.close();
                         app.state = AppState::Setup {
-                            transport: network.transport,
                             proxy_addr: network.rx_addr.to_string(),
                             proxy_addr_valid: true,
                             server_addr: network.tx_addr.to_string(),
